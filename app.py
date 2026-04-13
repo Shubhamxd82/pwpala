@@ -1,16 +1,96 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template_string
 import requests
-import json
-import random
-import string
 import time
 import uuid
+import random
 
 app = Flask(__name__)
 
+HTML_PAGE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Call API UI</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+            background: #f4f4f4;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px;
+            width: 250px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+        }
+        pre {
+            background: black;
+            color: #00ff00;
+            padding: 10px;
+            width: 300px;
+            margin: auto;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>📞 Call API UI</h2>
+
+<input type="text" id="phone" placeholder="Enter phone number"><br>
+<input type="number" id="count" placeholder="Count (for multi)" value="1"><br>
+
+<button onclick="sendCall()">Send Call</button>
+<button onclick="multiCall()">Multi Call</button>
+
+<pre id="result"></pre>
+
+<script>
+const BASE_URL = "";
+
+async function sendCall() {
+    const phone = document.getElementById("phone").value;
+    document.getElementById("result").innerText = "Sending...";
+
+    try {
+        const res = await fetch(`/call?phone=${phone}`);
+        const data = await res.json();
+        document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+    } catch (e) {
+        document.getElementById("result").innerText = "Error";
+    }
+}
+
+async function multiCall() {
+    const phone = document.getElementById("phone").value;
+    const count = document.getElementById("count").value;
+
+    document.getElementById("result").innerText = "Sending multiple...";
+
+    try {
+        const res = await fetch(`/multi?phone=${phone}&count=${count}`);
+        const data = await res.json();
+        document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+    } catch (e) {
+        document.getElementById("result").innerText = "Error";
+    }
+}
+</script>
+
+</body>
+</html>
+"""
+
 @app.route('/')
 def index():
-    return "API is working"
+    return render_template_string(HTML_PAGE)
 
 @app.route('/call')
 def call():
